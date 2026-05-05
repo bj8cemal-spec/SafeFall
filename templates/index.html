@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NutriScan — AI Calorie Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body class="light-mode">
+
+  <div id="app">
+
+    <!-- ── LOADING ──────────────────────────────────────────────────────── -->
+    <div id="screen-loading" class="screen active">
+      <div class="loading-screen">
+        <div class="logo-mark">
+          <svg viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="28" stroke="var(--green)" stroke-width="2.5"/><path d="M20 30 Q25 20 30 28 Q35 36 40 26" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+        </div>
+        <h1 class="app-name">NutriScan</h1>
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+
+    <!-- ── AUTH ─────────────────────────────────────────────────────────── -->
+    <div id="screen-auth" class="screen">
+      <div class="auth-container">
+        <div class="auth-hero">
+          <div class="auth-logo">
+            <svg viewBox="0 0 60 60" fill="none"><circle cx="30" cy="30" r="28" stroke="var(--green)" stroke-width="2.5"/><path d="M20 30 Q25 20 30 28 Q35 36 40 26" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>
+          </div>
+          <h1 class="auth-title">NutriScan</h1>
+          <p class="auth-subtitle">AI-powered nutrition tracking</p>
+        </div>
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-tab="login">Log In</button>
+          <button class="auth-tab" data-tab="register">Sign Up</button>
+        </div>
+        <div class="auth-form" id="form-login">
+          <div class="input-group">
+            <label>Email</label>
+            <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <div class="auth-error" id="login-error"></div>
+          <button class="btn-primary full-width" id="btn-login">Log In</button>
+        </div>
+        <div class="auth-form hidden" id="form-register">
+          <div class="input-group">
+            <label>Email</label>
+            <input type="email" id="reg-email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="reg-password" placeholder="Min. 6 characters" autocomplete="new-password" />
+          </div>
+          <div class="auth-error" id="reg-error"></div>
+          <button class="btn-primary full-width" id="btn-register">Create Account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ONBOARDING ────────────────────────────────────────────────────── -->
+    <div id="screen-onboarding" class="screen">
+      <div class="onboard-container">
+        <div class="onboard-header">
+          <h2>Set Up Your Profile</h2>
+          <p>We'll calculate your daily calorie target</p>
+        </div>
+        <div class="onboard-steps">
+          <div class="step-dots">
+            <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+          <!-- Step 1 -->
+          <div class="onboard-step active" id="ob-step-1">
+            <h3 class="step-title">About You</h3>
+            <div class="input-row">
+              <div class="input-group half"><label>First Name</label><input type="text" id="ob-name" placeholder="Alex" /></div>
+              <div class="input-group half"><label>Age</label><input type="number" id="ob-age" placeholder="28" min="10" max="120" /></div>
+            </div>
+            <div class="input-group">
+              <label>Gender</label>
+              <div class="pill-select" id="ob-gender">
+                <button class="pill" data-value="male">Male</button>
+                <button class="pill" data-value="female">Female</button>
+              </div>
+            </div>
+            <button class="btn-primary full-width mt-16" onclick="App.onboardNext(1)">Continue</button>
+          </div>
+          <!-- Step 2 -->
+          <div class="onboard-step" id="ob-step-2">
+            <h3 class="step-title">Your Body</h3>
+            <div class="input-row">
+              <div class="input-group half"><label>Weight (kg)</label><input type="number" id="ob-weight" placeholder="70" min="30" max="300" step="0.1" /></div>
+              <div class="input-group half"><label>Height (cm)</label><input type="number" id="ob-height" placeholder="175" min="100" max="250" /></div>
+            </div>
+            <div class="input-group">
+              <label>Activity Level</label>
+              <div class="activity-cards" id="ob-activity">
+                <div class="activity-card" data-value="low"><span class="activity-icon">🛋️</span><span class="activity-label">Low</span><span class="activity-desc">Mostly sitting</span></div>
+                <div class="activity-card" data-value="medium"><span class="activity-icon">🚶</span><span class="activity-label">Medium</span><span class="activity-desc">Some exercise</span></div>
+                <div class="activity-card" data-value="high"><span class="activity-icon">🏃</span><span class="activity-label">High</span><span class="activity-desc">Very active</span></div>
+              </div>
+            </div>
+            <button class="btn-primary full-width mt-16" onclick="App.onboardNext(2)">Continue</button>
+          </div>
+          <!-- Step 3 -->
+          <div class="onboard-step" id="ob-step-3">
+            <h3 class="step-title">Your Goal</h3>
+            <div class="goal-cards" id="ob-goal">
+              <div class="goal-card" data-value="lose"><span class="goal-icon">📉</span><span class="goal-label">Lose Weight</span><span class="goal-desc">-500 kcal/day</span></div>
+              <div class="goal-card" data-value="maintain"><span class="goal-icon">⚖️</span><span class="goal-label">Maintain</span><span class="goal-desc">Stay balanced</span></div>
+              <div class="goal-card" data-value="gain"><span class="goal-icon">💪</span><span class="goal-label">Build Muscle</span><span class="goal-desc">+300 kcal/day</span></div>
+            </div>
+            <div class="auth-error" id="ob-error"></div>
+            <button class="btn-primary full-width mt-16" id="btn-ob-save">Calculate My Goal →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MAIN APP ──────────────────────────────────────────────────────── -->
+    <div id="screen-main" class="screen">
+
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="top-bar-inner">
+          <div class="greeting" id="greeting-text">Good morning</div>
+          <div class="top-actions">
+            <button class="icon-btn" id="btn-dark-toggle" title="Toggle dark mode">
+              <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="hidden"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ══ PAGE: HOME ══════════════════════════════════════════════════ -->
+      <div class="page" id="page-home">
+        <div class="scroll-content">
+
+          <!-- Calorie Ring Card -->
+          <div class="ring-card">
+            <div class="ring-wrapper">
+              <svg class="ring-svg" viewBox="0 0 200 200">
+                <circle class="ring-track" cx="100" cy="100" r="82"/>
+                <circle class="ring-fill" id="ring-fill" cx="100" cy="100" r="82"
+                        stroke-dasharray="515.2" stroke-dashoffset="515.2"
+                        transform="rotate(-90 100 100)"/>
+              </svg>
+              <div class="ring-content">
+                <div class="ring-cal" id="ring-cal">0</div>
+                <div class="ring-label">kcal eaten</div>
+              </div>
+            </div>
+            <div class="ring-stats">
+              <div class="ring-stat">
+                <div class="stat-val" id="stat-goal">—</div>
+                <div class="stat-key">Goal</div>
+              </div>
+              <div class="ring-stat-divider"></div>
+              <div class="ring-stat">
+                <div class="stat-val" id="stat-remain">—</div>
+                <div class="stat-key">Remaining</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 🔥 Remaining Calories Banner -->
+          <div class="remaining-card">
+            <div class="remaining-left">
+              <div class="remaining-number" id="remaining-kcal">0</div>
+              <div class="remaining-label" id="remaining-label">🔥 kcal left today</div>
+            </div>
+            <div class="remaining-icon">🎯</div>
+          </div>
+
+          <!-- Macros Card (with server-computed goals) -->
+          <div class="macro-card">
+            <h3 class="card-title">Macros</h3>
+            <div class="macro-rows">
+              <div class="macro-row">
+                <div class="macro-name"><span class="macro-dot protein"></span>Protein</div>
+                <div class="macro-bar-wrap"><div class="macro-bar"><div class="macro-fill protein" id="macro-protein-bar"></div></div></div>
+                <div class="macro-val-group">
+                  <span class="macro-val" id="macro-protein-val">0g</span>
+                  <span class="macro-goal" id="macro-protein-goal">/ 140g</span>
+                </div>
+              </div>
+              <div class="macro-row">
+                <div class="macro-name"><span class="macro-dot carbs"></span>Carbs</div>
+                <div class="macro-bar-wrap"><div class="macro-bar"><div class="macro-fill carbs" id="macro-carbs-bar"></div></div></div>
+                <div class="macro-val-group">
+                  <span class="macro-val" id="macro-carbs-val">0g</span>
+                  <span class="macro-goal" id="macro-carbs-goal">/ 250g</span>
+                </div>
+              </div>
+              <div class="macro-row">
+                <div class="macro-name"><span class="macro-dot fat"></span>Fat</div>
+                <div class="macro-bar-wrap"><div class="macro-bar"><div class="macro-fill fat" id="macro-fat-bar"></div></div></div>
+                <div class="macro-val-group">
+                  <span class="macro-val" id="macro-fat-val">0g</span>
+                  <span class="macro-goal" id="macro-fat-goal">/ 56g</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 💧 Water Tracker Card -->
+
+
+        <div class="water-card">
+  <div class="water-header">
+    <div class="water-title-row">
+      <h3 class="card-title" style="margin:0">💧 Water</h3>
+      <div class="water-counter">
+        <span id="water-count">0</span>
+        <span class="water-sep">/</span>
+        <span id="water-goal-num">8</span>
+        <span class="water-unit">glasses</span>
+      </div>
+    </div>
+
+    <p class="water-msg" id="water-msg">0 more to reach your goal</p>
+  </div>
+
+  <div class="water-glasses" id="water-glasses"></div>
+</div>
+          <!-- Today's Meals -->
+          <div class="meals-card">
+            <div class="meals-header">
+              <h3 class="card-title">Today's Meals</h3>
+              <span class="meal-count" id="meal-count">0 items</span>
+            </div>
+            <div id="meals-list">
+              <div class="meals-empty">
+                <div class="empty-icon">🥗</div>
+                <p>No meals logged yet</p>
+                <span>Tap + to add your first meal</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:100px"></div>
+        </div>
+      </div>
+
+      <!-- ══ PAGE: ADD MEAL ═══════════════════════════════════════════════ -->
+      <div class="page hidden" id="page-add">
+        <div class="scroll-content">
+          <div class="add-header">
+            <h2>Add Meal</h2>
+            <p>Upload a photo or choose from list</p>
+          </div>
+          <div class="scanner-card">
+            <div class="scanner-upload" id="scanner-upload-area">
+              <input type="file" id="img-input" accept="image/*" capture="environment" class="file-input" />
+              <div class="scanner-placeholder" id="scanner-placeholder">
+                <div class="camera-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </div>
+                <p>Take a photo or upload</p>
+                <span>AI will identify the food</span>
+              </div>
+              <img id="img-preview" class="hidden" alt="Preview" />
+            </div>
+            <button class="btn-scan" id="btn-scan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16"/><path d="M16 6v16"/></svg>
+              Scan with AI
+            </button>
+            <div id="detection-result" class="detection-result hidden">
+              <div class="detection-badge">
+                <span id="detected-emoji">🍕</span>
+                <div>
+                  <div class="detected-name" id="detected-name">Pizza</div>
+                  <div class="detected-conf" id="detected-conf">92% confidence</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="details-card hidden" id="meal-details-card">
+            <h3 class="card-title">Meal Details</h3>
+            <div class="selected-food-badge" id="selected-food-badge">
+              <span id="sel-food-emoji">🍕</span>
+              <span id="sel-food-name">Pizza</span>
+            </div>
+            <div class="input-row">
+              <div class="input-group half"><label>Amount (grams)</label><input type="number" id="meal-grams" value="150" min="1" max="5000" step="1" /></div>
+              <div class="input-group half">
+                <label>Meal Type</label>
+                <select id="meal-type">
+                  <option value="breakfast">Breakfast</option>
+                  <option value="lunch">Lunch</option>
+                  <option value="dinner">Dinner</option>
+                  <option value="snack" selected>Snack</option>
+                </select>
+              </div>
+            </div>
+            <div class="nutrition-preview" id="nutrition-preview">
+              <div class="nutri-chip"><span id="prev-cal">0</span><small>kcal</small></div>
+              <div class="nutri-chip"><span id="prev-prot">0g</span><small>protein</small></div>
+              <div class="nutri-chip"><span id="prev-carbs">0g</span><small>carbs</small></div>
+              <div class="nutri-chip"><span id="prev-fat">0g</span><small>fat</small></div>
+            </div>
+            <button class="btn-primary full-width mt-16" id="btn-log-meal">Log Meal</button>
+          </div>
+          <div style="height:100px"></div>
+        </div>
+      </div>
+
+      <!-- ══ PAGE: HISTORY ════════════════════════════════════════════════ -->
+      <div class="page hidden" id="page-history">
+        <div class="scroll-content">
+          <div class="history-header"><h2>History</h2><p>Last 14 days</p></div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h3 class="card-title" style="margin:0">Calories per Day</h3>
+              <span class="chart-legend">
+                <span class="legend-dot" style="background:var(--green)"></span>Under goal
+                &nbsp;&nbsp;
+                <span class="legend-dot" style="background:#FF7A3D"></span>Over goal
+              </span>
+            </div>
+            <div class="chart-wrap" id="bar-chart"></div>
+          </div>
+          <div id="history-list"></div>
+          <div style="height:100px"></div>
+        </div>
+      </div>
+
+      <!-- ══ PAGE: PROFILE ════════════════════════════════════════════════ -->
+      <div class="page hidden" id="page-profile">
+        <div class="scroll-content">
+          <div class="profile-header-section">
+            <div class="avatar-circle" id="avatar-initials">A</div>
+            <div class="profile-info">
+              <div class="profile-name" id="profile-name-display">Your Name</div>
+              <div class="profile-email" id="profile-email-display"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d6b3bbb7bfba96b3aeb7bba6bab3f8b5b9bb">[email&#160;protected]</a></div>
+            </div>
+          </div>
+          <div class="goal-banner">
+            <div class="goal-banner-text">
+              <div class="goal-banner-label">Daily Calorie Goal</div>
+              <div class="goal-banner-val" id="goal-banner-val">2000</div>
+            </div>
+            <div class="goal-banner-icon">🎯</div>
+          </div>
+          <div class="profile-card">
+            <h3 class="card-title">Edit Profile</h3>
+            <div class="input-row">
+              <div class="input-group half"><label>Name</label><input type="text" id="prof-name" placeholder="Your name" /></div>
+              <div class="input-group half"><label>Age</label><input type="number" id="prof-age" placeholder="Age" /></div>
+            </div>
+            <div class="input-row">
+              <div class="input-group half"><label>Weight (kg)</label><input type="number" id="prof-weight" placeholder="70" step="0.1" /></div>
+              <div class="input-group half"><label>Height (cm)</label><input type="number" id="prof-height" placeholder="175" /></div>
+            </div>
+            <div class="input-group">
+              <label>Gender</label>
+              <div class="pill-select" id="prof-gender">
+                <button class="pill" data-value="male">Male</button>
+                <button class="pill" data-value="female">Female</button>
+              </div>
+            </div>
+            <div class="input-group">
+              <label>Activity Level</label>
+              <div class="pill-select" id="prof-activity">
+                <button class="pill" data-value="low">Low</button>
+                <button class="pill" data-value="medium">Medium</button>
+                <button class="pill" data-value="high">High</button>
+              </div>
+            </div>
+            <div class="input-group">
+              <label>Goal</label>
+              <div class="pill-select" id="prof-goal">
+                <button class="pill" data-value="lose">Lose</button>
+                <button class="pill" data-value="maintain">Maintain</button>
+                <button class="pill" data-value="gain">Gain</button>
+              </div>
+            </div>
+            <button class="btn-primary full-width mt-16" id="btn-save-profile">Save Changes</button>
+            <div class="profile-success hidden" id="profile-success">✓ Profile saved!</div>
+          </div>
+          <div class="logout-section">
+            <button class="btn-logout" id="btn-logout">Log Out</button>
+          </div>
+          <div style="height:100px"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-page="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Home</span>
+        </button>
+        <button class="nav-item" data-page="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>History</span>
+        </button>
+        <button class="nav-fab" id="nav-add-btn" data-page="add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <button class="nav-item" id="nav-water-btn" onclick="Water.add()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M12 2C12 2 6 10 6 14a6 6 0 0 0 12 0c0-4-6-12-6-12z"/>
+  </svg>
+  <span id="nav-water-count">0/8</span>
+</button>
+        <button class="nav-item" data-page="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+    </div><!-- /screen-main -->
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Spinner -->
+    <div id="spinner" class="spinner hidden">
+      <div class="spinner-content">
+  <div class="spinner-circle"></div>
+  <p>Loading...</p>
+</div>
+</div>
+
+  </div><!-- /app -->
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
